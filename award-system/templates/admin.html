@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>관리자 - 구미지원센터&구미EHS팀 즉시상 수상현황</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        .admin-header { background: linear-gradient(135deg, #c2185b 0%, #e91e63 100%); }
+        .admin-badge { background: rgba(255,255,255,0.2); padding: 5px 15px; border-radius: 20px; font-size: 0.9rem; margin-top: 10px; display: inline-block; }
+        .data-entry-section { background: var(--card-background); border-radius: 12px; padding: 25px; margin-bottom: 30px; box-shadow: var(--shadow); }
+        .data-entry-section h2 { margin-bottom: 20px; color: var(--text-primary); font-size: 1.3rem; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .form-group { display: flex; flex-direction: column; gap: 5px; }
+        .form-group label { font-size: 0.85rem; color: var(--text-secondary); font-weight: 500; }
+        .form-group input, .form-group select, .form-group textarea { padding: 10px 15px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.95rem; transition: all 0.2s ease; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: #c2185b; box-shadow: 0 0 0 3px rgba(194, 24, 91, 0.1); }
+        .form-group.full-width { grid-column: 1 / -1; }
+        .form-group textarea { resize: vertical; min-height: 80px; }
+        .form-actions { display: flex; gap: 10px; justify-content: flex-end; }
+        .btn-add { background: linear-gradient(135deg, #c2185b 0%, #e91e63 100%); color: white; }
+        .btn-add:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+        .btn-update { background: linear-gradient(135deg, #f57c00 0%, #ff9800 100%); color: white; }
+        .btn-cancel { background: #f1f3f4; color: var(--text-secondary); }
+        .table-actions { display: flex; gap: 5px; }
+        .btn-edit, .btn-delete { padding: 6px 12px; border: none; border-radius: 6px; font-size: 0.85rem; cursor: pointer; transition: all 0.2s ease; }
+        .btn-edit { background: #e3f2fd; color: #1565c0; }
+        .btn-edit:hover { background: #bbdefb; }
+        .btn-delete { background: #ffebee; color: #c62828; }
+        .btn-delete:hover { background: #ffcdd2; }
+        .sync-status { display: flex; align-items: center; gap: 10px; padding: 10px 20px; background: #e8f5e9; border-radius: 8px; margin-bottom: 20px; }
+        .sync-dot { width: 10px; height: 10px; background: #4caf50; border-radius: 50%; animation: blink 2s infinite; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .admin-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+        .btn-danger { background: linear-gradient(135deg, #c62828 0%, #e53935 100%); color: white; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="admin-header">
+            <h1>⚙️ 관리자 페이지</h1>
+            <p class="subtitle">구미지원센터&구미EHS팀 즉시상 수상현황 관리</p>
+            <span class="admin-badge">🔒 관리자 전용</span>
+        </header>
+
+        <div class="sync-status">
+            <div class="sync-dot"></div>
+            <span>서버 데이터 실시간 연동됨</span>
+            <a href="/" class="btn btn-outline" style="margin-left: auto; padding: 8px 16px;">👁️ 사용자 페이지 보기</a>
+        </div>
+
+        <div class="upload-section">
+            <div class="upload-box">
+                <label for="excelFile" class="upload-label">
+                    <span class="upload-icon">📊</span>
+                    <span>엑셀 파일 업로드</span>
+                    <input type="file" id="excelFile" accept=".xlsx, .xls" hidden>
+                </label>
+                <p class="upload-hint">.xlsx, .xls 파일을 선택하세요</p>
+            </div>
+            <div class="admin-actions">
+                <button id="downloadTemplate" class="btn btn-secondary">📋 템플릿 다운로드</button>
+                <button id="exportExcel" class="btn btn-primary">💾 엑셀 내보내기</button>
+                <button id="clearAllData" class="btn btn-danger">🗑️ 전체 데이터 삭제</button>
+            </div>
+        </div>
+
+        <div class="data-entry-section">
+            <h2>➕ 수상 데이터 입력</h2>
+            <form id="awardForm">
+                <input type="hidden" id="editId" value="">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="inputYear">연도 *</label>
+                        <select id="inputYear" required>
+                            <option value="">선택</option>
+                            <option value="2024">2024년</option>
+                            <option value="2025">2025년</option>
+                            <option value="2026">2026년</option>
+                            <option value="2027">2027년</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="inputMonth">월 *</label>
+                        <select id="inputMonth" required>
+                            <option value="">선택</option>
+                            <option value="1">1월</option><option value="2">2월</option><option value="3">3월</option>
+                            <option value="4">4월</option><option value="5">5월</option><option value="6">6월</option>
+                            <option value="7">7월</option><option value="8">8월</option><option value="9">9월</option>
+                            <option value="10">10월</option><option value="11">11월</option><option value="12">12월</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="inputType">수상유형 *</label>
+                        <select id="inputType" required>
+                            <option value="">선택</option>
+                            <option value="개인">개인</option>
+                            <option value="단체">단체</option>
+                            <option value="관리자">관리자</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="inputCategory">수상부문 *</label>
+                        <select id="inputCategory" required>
+                            <option value="">선택</option>
+                            <option value="AI·혁신">AI·혁신</option>
+                            <option value="도전">도전</option>
+                            <option value="성장">성장</option>
+                            <option value="협력">협력</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="inputRecipient">수상자 *</label>
+                        <input type="text" id="inputRecipient" placeholder="수상자 이름 또는 팀명 입력" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="inputDepartment">수상자 부서 *</label>
+                        <input type="text" id="inputDepartment" placeholder="부서명 입력" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="inputNote">비고</label>
+                        <input type="text" id="inputNote" placeholder="비고 (선택)">
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="inputReason">수상사유 *</label>
+                        <textarea id="inputReason" placeholder="수상사유를 입력하세요" required></textarea>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" id="cancelEdit" class="btn btn-cancel" style="display: none;">취소</button>
+                    <button type="submit" id="submitBtn" class="btn btn-add">➕ 추가하기</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="filter-section">
+            <div class="filter-group">
+                <label for="yearFilter">연도</label>
+                <select id="yearFilter"><option value="">전체</option></select>
+            </div>
+            <div class="filter-group">
+                <label for="monthFilter">월</label>
+                <select id="monthFilter">
+                    <option value="">전체</option>
+                    <option value="1">1월</option><option value="2">2월</option><option value="3">3월</option>
+                    <option value="4">4월</option><option value="5">5월</option><option value="6">6월</option>
+                    <option value="7">7월</option><option value="8">8월</option><option value="9">9월</option>
+                    <option value="10">10월</option><option value="11">11월</option><option value="12">12월</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="typeFilter">수상유형</label>
+                <select id="typeFilter">
+                    <option value="">전체</option>
+                    <option value="개인">개인</option>
+                    <option value="단체">단체</option>
+                    <option value="관리자">관리자</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="categoryFilter">수상부문</label>
+                <select id="categoryFilter">
+                    <option value="">전체</option>
+                    <option value="AI·혁신">AI·혁신</option>
+                    <option value="도전">도전</option>
+                    <option value="성장">성장</option>
+                    <option value="협력">협력</option>
+                </select>
+            </div>
+            <button id="resetFilter" class="btn btn-outline">초기화</button>
+        </div>
+
+        <div class="stats-section">
+            <div class="stat-card"><div class="stat-icon">🏅</div><div class="stat-info"><span class="stat-number" id="totalAwards">0</span><span class="stat-label">총 수상 건수</span></div></div>
+            <div class="stat-card"><div class="stat-icon">👤</div><div class="stat-info"><span class="stat-number" id="personalAwards">0</span><span class="stat-label">개인 수상</span></div></div>
+            <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-info"><span class="stat-number" id="teamAwards">0</span><span class="stat-label">단체 수상</span></div></div>
+            <div class="stat-card"><div class="stat-icon">👔</div><div class="stat-info"><span class="stat-number" id="adminAwards">0</span><span class="stat-label">관리자 수상</span></div></div>
+        </div>
+
+        <div class="table-section">
+            <h2>📊 수상현황 관리</h2>
+            <div class="table-container">
+                <table id="awardTable">
+                    <thead>
+                        <tr>
+                            <th>번호</th><th>연도</th><th>월</th><th>수상유형</th><th>수상부문</th>
+                            <th>수상자</th><th>수상자 부서</th><th>수상사유</th><th>비고</th><th>관리</th>
+                        </tr>
+                    </thead>
+                    <tbody id="awardTableBody">
+                        <tr class="no-data">
+                            <td colspan="10">
+                                <div class="empty-state">
+                                    <span class="empty-icon">📁</span>
+                                    <p>데이터를 불러오는 중...</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <footer>
+            <p>© 2024 구미지원센터 & 구미EHS팀 | 즉시상 수상관리 시스템 (관리자)</p>
+            <p class="update-info">마지막 업데이트: <span id="lastUpdate">-</span></p>
+        </footer>
+    </div>
+
+    <script src="/admin_flask.js"></script>
+</body>
+</html>

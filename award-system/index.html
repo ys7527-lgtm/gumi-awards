@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>구미지원센터&구미EHS팀 즉시상 수상현황</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏆 구미지원센터&구미EHS팀 즉시상 수상현황 🏆</h1>
+            <p class="subtitle">즉시상 수상 결과를 월별로 확인하세요</p>
+        </header>
+
+        <!-- 이달의 수상현황 알림 -->
+        <div id="monthlyAlert" class="monthly-alert hidden">
+            <div class="alert-content">
+                <span class="alert-icon">🎉</span>
+                <div class="alert-text">
+                    <h3>이달의 수상현황</h3>
+                    <p id="monthlySummary"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 필터 섹션 -->
+        <div class="filter-section">
+            <div class="filter-group">
+                <label for="yearFilter">연도</label>
+                <select id="yearFilter">
+                    <option value="">전체</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="monthFilter">월</label>
+                <select id="monthFilter">
+                    <option value="">전체</option>
+                    <option value="1">1월</option>
+                    <option value="2">2월</option>
+                    <option value="3">3월</option>
+                    <option value="4">4월</option>
+                    <option value="5">5월</option>
+                    <option value="6">6월</option>
+                    <option value="7">7월</option>
+                    <option value="8">8월</option>
+                    <option value="9">9월</option>
+                    <option value="10">10월</option>
+                    <option value="11">11월</option>
+                    <option value="12">12월</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="typeFilter">수상유형</label>
+                <select id="typeFilter">
+                    <option value="">전체</option>
+                    <option value="개인">개인</option>
+                    <option value="단체">단체</option>
+                    <option value="관리자">관리자</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="categoryFilter">수상부문</label>
+                <select id="categoryFilter">
+                    <option value="">전체</option>
+                    <option value="AI·혁신">AI·혁신</option>
+                    <option value="도전">도전</option>
+                    <option value="성장">성장</option>
+                    <option value="협력">협력</option>
+                </select>
+            </div>
+            <button id="resetFilter" class="btn btn-outline">초기화</button>
+        </div>
+
+        <!-- 통계 섹션 -->
+        <div class="stats-section">
+            <div class="stat-card">
+                <div class="stat-icon">🏅</div>
+                <div class="stat-info">
+                    <span class="stat-number" id="totalAwards">0</span>
+                    <span class="stat-label">총 수상 건수</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">👤</div>
+                <div class="stat-info">
+                    <span class="stat-number" id="personalAwards">0</span>
+                    <span class="stat-label">개인 수상</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-info">
+                    <span class="stat-number" id="teamAwards">0</span>
+                    <span class="stat-label">단체 수상</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">👔</div>
+                <div class="stat-info">
+                    <span class="stat-number" id="adminAwards">0</span>
+                    <span class="stat-label">관리자 수상</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 수상현황 테이블 -->
+        <div class="table-section">
+            <h2>📊 수상현황 상세 내역</h2>
+            <div class="table-container">
+                <table id="awardTable">
+                    <thead>
+                        <tr>
+                            <th>번호</th>
+                            <th>연도</th>
+                            <th>월</th>
+                            <th>수상유형</th>
+                            <th>수상부문</th>
+                            <th>수상자</th>
+                            <th>수상자 부서</th>
+                            <th>수상사유</th>
+                            <th>비고</th>
+                        </tr>
+                    </thead>
+                    <tbody id="awardTableBody">
+                        <tr class="no-data">
+                            <td colspan="9">
+                                <div class="empty-state">
+                                    <span class="empty-icon">📁</span>
+                                    <p>데이터가 없습니다</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 월별 요약 차트 -->
+        <div class="chart-section">
+            <h2>📈 월별 수상 현황</h2>
+            <div id="monthlyChart" class="chart-container"></div>
+        </div>
+
+        <!-- 수상부문별 현황 -->
+        <div class="category-section">
+            <h2>🎯 수상부문별 현황</h2>
+            <div class="category-cards">
+                <div class="category-card" data-category="AI·혁신">
+                    <div class="category-header">
+                        <span class="category-icon">💡</span>
+                        <h3>AI·혁신</h3>
+                    </div>
+                    <div class="category-count" id="aiInnovation">0</div>
+                    <p>건</p>
+                </div>
+                <div class="category-card" data-category="도전">
+                    <div class="category-header">
+                        <span class="category-icon">🔥</span>
+                        <h3>도전</h3>
+                    </div>
+                    <div class="category-count" id="challenge">0</div>
+                    <p>건</p>
+                </div>
+                <div class="category-card" data-category="성장">
+                    <div class="category-header">
+                        <span class="category-icon">📈</span>
+                        <h3>성장</h3>
+                    </div>
+                    <div class="category-count" id="growth">0</div>
+                    <p>건</p>
+                </div>
+                <div class="category-card" data-category="협력">
+                    <div class="category-header">
+                        <span class="category-icon">🤝</span>
+                        <h3>협력</h3>
+                    </div>
+                    <div class="category-count" id="cooperation">0</div>
+                    <p>건</p>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>© 2024 구미지원센터 & 구미EHS팀 | 즉시상 수상관리 시스템</p>
+            <p class="update-info">마지막 업데이트: <span id="lastUpdate">-</span></p>
+            <p style="margin-top: 10px;"><a href="admin.html" class="btn btn-outline" style="padding: 8px 16px; text-decoration: none;">⚙️ 관리자 페이지</a></p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
